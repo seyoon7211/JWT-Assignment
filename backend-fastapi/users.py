@@ -1,31 +1,56 @@
-import hashlib, hmac, secrets
-
-_accounts = []
-for i, name in enumerate(("Alice", "Bob"), 1):
-    salt = secrets.token_bytes(16)
-    _accounts.append(
-        dict(
-            id=i,
-            name=name,
-            email=f"{name.lower()}@class.test",
-            salt=salt,
-            hash=hashlib.scrypt(
-                b"Classroom!2026", salt=salt, n=16384, r=8, p=1, dklen=32
-            ),
-        )
-    )
+import hashlib
+import hmac
+import secrets
+import store
 
 
 def find_public(user_id):
-    user = next((u for u in _accounts if u["id"] == user_id), None)
-    return {k: user[k] for k in ("id", "name", "email")} if user else None
+    return store.get_user_by_id(user_id)
+
+
+def create_account(name, email, password):
+    salt = secrets.token_bytes(16)
+    password_hash = hashlib.scrypt(
+        password.encode(),
+        salt=salt,
+        n=16384,
+        r=8,
+        p=1,
+        dklen=32,
+    )
+    return store.create_user(name, email, password_hash.hex(), salt.hex())
 
 
 def verify_credentials(email, password):
-    user = next((u for u in _accounts if u["email"] == email), None)
-    reference = user or _accounts[0]
-    digest = hashlib.scrypt(
-        password.encode(), salt=reference["salt"], n=16384, r=8, p=1, dklen=32
+    user = store.get_user_by_email(email)
+    if user is None:
+        return None
+
+    salt = bytes.fromhex(user["salt"])
+    expected = bytes.fromhex(user["passwordHash"])
+    actual = hashlib.scrypt(
+        password.encode(),
+        salt=salt,
+        n=16384,
+        r=8,
+        p=1,
+        dklen=32,
     )
-    valid = hmac.compare_digest(digest, reference["hash"])
-    return find_public(user["id"]) if user and valid else None
+
+    if not hmac.compare_digest(actual, expected):
+        return None
+
+    return {key: user[key] for key in ("id", "name", "email")}
+
+
+def seed_demo_accounts():
+    demo_accounts = (
+        ("Alice", "alice@class.test", "Classroom!2026"),
+        ("Bob", "bob@class.test", "Classroom!2026"),
+    )
+    for name, email, password in demo_accounts:
+        if store.get_user_by_email(email) is None:
+            create_account(name, email, password)
+
+
+seed_demo_accounts()

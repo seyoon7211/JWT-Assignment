@@ -1,167 +1,156 @@
-# [운동할래?]
+아래는 **기존 내용은 그대로 두고, 1번의 중복 코드 블록 표시만 정리한 README**야.
 
-웹서비스설계 JWT 게시판 과제입니다. 이 파일을 제출 저장소의 루트 `README.md`로 복사한 뒤 대괄호 안내를 실제 내용으로 바꾸세요. 선택하지 않은 기술의 설명과 작성 안내는 삭제합니다.
+# 게임 팀원 모집 서비스
 
-## 작성자와 서비스 소개
+게임 프로젝트를 함께 만들 팀원을 모집하고, 지원자를 검토·관리하는 웹서비스입니다.
 
-- 학번 / 이름: 202212082 고세윤
-- 서비스 목적과 대상 사용자: 운동(축구,테니스 등) 여러 사람이 필요한 운동들의 사람 모집을 위한 서비스,운동을 하고싶은데 같이 할 인원이 없는 사람
-- 선택한 기술: [React] + [FastAPI]
-- 주요 기능: 공개 게시글 조회, 로그인, JWT 인증, 내 정보 조회, 게시글 작성·수정·삭제, 작성자 권한 검사, 로그아웃 및 오류 안내
+## 작성자 및 배포 정보
 
-## 보고서와 테스트 증거
+- 학번 / 이름: [202212082] / [고세윤]
+- 서비스명: 게임 팀원 모집
 
-- [구현 보고서 PDF](docs/report.pdf)
-- [테스트 증거](docs/evidence/)
+## 주요 기능
 
-보고서 PDF를 위 경로에 추가하세요. 테스트 증거를 보고서에만 포함한 경우 별도 폴더 링크를 삭제하고 해당 보고서 페이지를 안내하세요. 경로를 바꿨다면 링크도 수정합니다. GitHub에서 링크가 실제로 열리는지 확인하세요.
+- 회원가입 및 로그인
+- 모집글 등록·조회·수정·삭제
+- 모집 인원과 모집 상태 관리
+- 모집글 지원 및 지원 내역 조회
+- 모집자의 지원 승인·거절 및 모집 마감
+- 지원자의 본인 대기 지원 취소
+- 정원 도달 시 모집 자동 마감 및 남은 대기 지원 거절
 
-## 프로젝트 구조
+## 사용 기술
 
-```text
-.
-├── README.md
-├── .gitignore
-├── frontend/          # 선택한 프론트 소스와 의존성 파일
-├── backend/           # 선택한 백엔드 소스와 의존성 파일
-└── docs/
-    ├── report.pdf
-    └── evidence/      # 별도 증거가 있을 때
+| 구분 | 기술 |
+|---|---|
+| 프론트엔드 | React, Vite |
+| 백엔드 | Python, FastAPI, Uvicorn |
+| 데이터베이스 | SQLite |
+| 인증 | JWT, PyJWT |
+
+- Node.js: 20.19 이상
+- Python: 3.10 이상
+- Python·Node 패키지 버전: `backend-fastapi/requirements.txt`, `frontend-react/package.json` 참조
+
+### 로컬 실행
+
+1. `backend-fastapi` 폴더에서 가상환경을 만들고 패키지를 설치합니다.
+2. `.env.example`을 `.env`로 복사합니다.
+3. `.env`의 `JWT_SECRET` 자리표시자를 실제 키로 바꿉니다.
+4. `.env` 파일을 저장소에 커밋하지 않습니다.
+
+JWT 키는 다음 명령으로 생성할 수 있습니다.
+
+```powershell
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 ```
 
+생성된 64자리 16진수 값을 `.env`의 `JWT_SECRET`에 입력합니다. `.env.example`의 자리표시자 값은 실행용 키가 아니므로 그대로 두면 백엔드가 시작되지 않습니다.
 
+주요 환경 변수:
 
-[실제 제출 폴더 이름에 맞게 수정]
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `JWT_SECRET` | `.env`에 직접 설정 | JWT 서명 키 |
+| `JWT_ISSUER` | `webservice-class` | 토큰 발급자 |
+| `JWT_AUDIENCE` | `board-api` | 토큰 대상 |
+| `TOKEN_TTL` | `180` | 토큰 유효 시간(초) |
+| `DB_FILE` | `data/board.sqlite` | SQLite 파일 경로 |
 
-## 실행 환경
+## 로컬 실행 방법
 
-| 항목 | 사용 버전 |
-|---|---|
-| 운영체제 | win |
-| 프론트 런타임 Node.js | v22.20.0 |
-| 백엔드 런타임 | [Node.js:v22.20.0 / Python 3.12.0] |
-| 프레임워크 | [fastapi/ 0.143.0 , React/react-dom@19.3.0,react@19.3.0,vite@8.3.4 ] |
-| 데이터 저장 | SQLite 3.42.0 |
+### 1. 백엔드 설치 및 실행
 
-## 설치와 실행
+저장소의 `backend-fastapi` 폴더에서 실행합니다.
 
-본인 PC와 교수자 PC에서 로컬로 재현할 수 있도록 실제 명령을 적으세요. 설치·빌드·실행·종료를 구분하고 각 명령을 실행할 폴더를 명시합니다. GitHub는 코드와 문서 제출용이며 외부 배포 URL은 필요하지 않습니다.
-
-설치
+```powershell
 cd backend-fastapi
 py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
-
-백엔드 실행 (backend-fastapi)
-.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
-
-프론트엔드 설치,빌드
-cd frontend-react
-npm ci
-npm run build
-
-프론트엔드 실행(frontend-react)
-npm run preview
-
-### 1 저장소 복제
-
-```sh
-git clone [실제 저장소 URL]
-cd [저장소 폴더]
 ```
 
-### 2 백엔드 준비와 실행
+`.env`의 `JWT_SECRET`을 생성한 값으로 교체한 다음 백엔드를 실행합니다.
 
-[선택한 백엔드의 설치·환경설정·실행 명령 작성]
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
 
-- 환경설정 예시 파일: [.env]
-- JWT_SECRET 설정 방법: [.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))" 키 생성후 .env파일의 JWT_SECRET에 입력한다.]
-- TOKEN_TTL: [기본값은 90 이고 테스트값은 3으로 .env파일에서 TTL값을 수정한후 서버를 재시작함]
-- 백엔드 주소: [http://127.0.0.1:8000]
-- 정상 실행 확인 방법: [health 요청]
+정상 실행 확인 주소:
 
-### 3 프론트 빌드와 로컬 실행
+```text
+http://127.0.0.1:8000/api/health
+```
 
-백엔드를 켜 두고 새 터미널에서 실행합니다. 아래 폴더명과 명령을 실제 제출 내용에 맞게 수정하세요.
+### 2. 프론트엔드 설치 및 실행
 
-```sh
+새 PowerShell 창에서 `frontend-react` 폴더로 이동합니다.
+
+```powershell
 cd frontend-react
 npm ci
 npm run build
 npm run preview
 ```
 
-- 최종 확인 주소: http://127.0.0.1:4173
-- 개발 중 실행: `npm run dev`, http://127.0.0.1:5173
-- API 연결 방식과 포트 변경 방법: [4173 → /api 프록시 → 8000 백엔드 연결 설명]
-- 종료: 프론트와 백엔드를 실행한 각 터미널에서 Ctrl+C
-- 코드 변경 후 재실행: [프론트와 백엔드 모두 종료 후 프론트는 npm run build -> npm run preview로 실행하고 백엔드는 .venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000로 실행함]
+브라우저에서 다음 주소를 엽니다.
 
-### 4 테스트 계정과 DB
+```text
+http://127.0.0.1:4173
+```
 
-| 사용자 | 이메일 | 실습용 비밀번호 |
+개발 모드로 실행할 때는 아래 명령을 사용합니다.
+
+```powershell
+npm run dev
+```
+
+## 데이터베이스 및 예시 계정
+
+SQLite 데이터베이스는 기본 설정에서 `backend-fastapi/data/board.sqlite`에 저장됩니다. 필요한 테이블은 서버 시작 시 생성됩니다.
+
+| 사용자 | 이메일 | 비밀번호 | 용도 |
+|---|---|---|---|
+| Alice | `alice@class.test` | `Classroom!2026` | 기본 모집자 예시 |
+| Bob | `bob@class.test` | `Classroom!2026` | 기본 지원자 예시 |
+
+필요한 경우 회원가입하여 사용합니다.
+
+
+## 주요 업무 규칙
+
+- 로그인한 사용자만 모집 중인 글에 지원할 수 있습니다.
+- 모집자는 본인 모집글에 지원할 수 없습니다.
+- 같은 사용자는 같은 모집글에 한 번만 지원할 수 있습니다.
+- 지원 취소 기록은 유지하며 취소 후 재지원은 허용하지 않습니다.
+- 모집자만 지원자를 승인·거절하거나 모집글을 마감할 수 있습니다.
+- 지원자는 본인의 `PENDING` 상태 지원만 취소할 수 있습니다.
+- 승인 인원이 정원에 도달하면 모집글을 자동 마감하고 남은 대기 지원을 거절합니다.
+- 모집자가 직접 마감할 때도 남은 대기 지원을 거절합니다.
+- 승인·마감과 연결된 상태 변경은 트랜잭션으로 처리합니다.
+
+## 주요 API
+
+| 메서드 | 경로 | 기능 |
 |---|---|---|
-| Alice | alice@class.test | Classroom!2026 |
-| Bob | bob@class.test | Classroom!2026 |
+| `POST` | `/api/auth/register` | 회원가입 |
+| `POST` | `/api/auth/login` | 로그인 및 JWT 발급 |
+| `GET` | `/api/posts` | 모집글 목록 조회 |
+| `POST` | `/api/posts` | 모집글 등록 |
+| `GET` | `/api/posts/{id}` | 모집글 상세 조회 |
+| `PUT` | `/api/posts/{id}` | 모집글 제목·소개 수정 |
+| `DELETE` | `/api/posts/{id}` | 모집글 삭제 |
+| `POST` | `/api/posts/{id}/applications` | 모집글 지원 |
+| `GET` | `/api/posts/{id}/applications` | 모집자의 지원자 목록 조회 |
+| `GET` | `/api/applications/mine` | 본인 지원 목록 조회 |
+| `POST` | `/api/applications/{id}/decision` | 지원 승인 또는 거절 |
+| `POST` | `/api/applications/{id}/cancel` | 본인 지원 취소 |
+| `POST` | `/api/posts/{id}/close` | 모집글 마감 |
 
-- SQLite 파일 위치와 자동 생성 방식: [ 백엔드 폴더 기준 data/board.sqlite를 사용한다. 파일이 없으면 제공된 저장소 코드가 실행에 필요한 DB와 테이블을 자동 생성한다.]
-- DB 초기화 방법: [백엔드를 종료한 뒤 backend-fastapi/data/board.sqlite를 삭제하고 서버를 다시 실행한다.]
-- 서버 재시작 후 데이터 유지 확인 결과: [O]
+## 자동화 테스트
 
-위 계정은 과제 전용 테스트 계정입니다. 실제 서비스 계정 정보나 서버 비밀 키를 기록하지 않습니다.
+`backend-fastapi` 폴더에서 실행합니다.
 
-## 구현 완료 범위
-
-| 기능 | 완료 여부 | 주요 파일 또는 함수 |
-|---|---|---|
-공개 목록과 상세	[완료]	[backend-fastapi/app.py, frontend-react/src/main.jsx]	[작성]
-
-로그인과 JWT 발급	[완료]	[backend-fastapi/app.py, auth.py, users.py, frontend-react/src/api.js]	[작성]
-
-인증과 내 정보 조회	[완료]	[backend-fastapi/auth.py, app.py, frontend-react/src/api.js]	[작성]
-
-본인 글 작성·수정·삭제	[완료]	[backend-fastapi/auth.py, app.py, store.py, frontend-react/src/api.js, main.jsx]	[작성]
-
-만료·로그아웃·오류 표시	[완료]	[backend-fastapi/auth.py, frontend-react/src/api.js, main.jsx]	[작성]
-
-DB 데이터 유지	[완료]	[backend-fastapi/store.py, data/board.sqlite]	[작성]
-
-
-알려진 문제와 미완성 기능: 없음
-
-## 테스트 방법과 결과 요약
-
-- 실행한 검사 명령과 실행 위치: [.\backend-fastapi\.venv\Scripts\python.exe .\tools\check_api.py --mode final
-위치:JWT_Assignment]
-- Alice/Bob 권한 구분 확인 결과: [ Alice와 Bob은 각각 본인이 작성한 글만 수정·삭제할 수 있음을 확인한다.]
-- HTTP 상태와 오류 code 확인: [200·201·204 / 400·401·403·404의 실제 결과, 보고서 링크]
-- 응답 헤더와 본문 확인: [201 Location / 보호 API 401 WWW-Authenticate / 204 빈 본문]
-- 토큰 없음·변조·만료 확인 결과: [작성]
-- 전체 T01~T17 결과와 증거: [보고서의 해당 절 또는 상대 링크]
-
-직접 수행한 결과만 기록합니다. 자동 검사 도구를 저장소에 포함하지 않았다면 존재하지 않는 실행 경로를 안내하지 말고 재현 가능한 수동 절차를 적으세요.
-
-## 핵심 구현 설명
-
-[로그인 → 토큰 보관·전송 → 서버 검증 → 작성자 권한 검사의 흐름을 요약하고 주요 파일을 연결합니다. 상세 코드 설명은 보고서에 작성합니다.]
-
-## AI 활용 요약과 참고 자료
-
-- AI 사용 여부: [사용]
-- 도구와 사용 목적: [chatgpt,과제 진행 질의,코드 첨삭 및 코드 생성, 보고서 작성 보조]
-- 반영 위치와 직접 수정·검증한 내용: [터미널 테스트를 위한 코드 생성 등 보고서 AI활용란에 자세히 명시]
-- 상세 활용 기록: [보고서 14p]
-- 참고한 수업 자료·외부 코드·공식 문서: [자료 제목, URL, 사용 위치]
-
-AI 미사용이면 미사용을 명시하고 참고 자료만 기록하세요. 사용량 자체로 가감점하지 않으며 기록과 검증의 명확성을 평가합니다.
-
-## 제출 확인
-
-- [o] README의 안내 문구를 실제 내용으로 교체했다.
-- [o] 새 폴더에 clone하여 README만으로 설치·환경설정·빌드·로컬 실행했다.
-- [o] 4173번 빌드 화면에서 API 연결과 전체 필수 기능을 확인했다.
-- [o] GitHub에서 보고서와 증거 링크가 열린다.
-- [o] 교수자가 저장소를 열람·복제할 수 있다.
-- [o] 비밀 키·실제 토큰·DB·node_modules·.venv·target을 커밋하지 않았다.
-- [o] 최종 push 후 저장소 URL과 제출 기준 커밋 SHA를 LMS에 제출했다.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```

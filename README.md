@@ -114,7 +114,47 @@ SQLite 데이터베이스는 기본 설정에서 `backend-fastapi/data/board.sql
 
 필요한 경우 회원가입하여 사용합니다.
 
+## 데이터베이스 초기화
+README의 **데이터베이스 초기화** 부분에 아래 내용을 넣으면 돼.
 
+### 데이터베이스 초기화
+
+계정·모집글·지원 내역 데이터를 삭제합니다. 초기화 전에 백엔드 서버를 `Ctrl+C`로 종료한 뒤, PowerShell에서 `backend-fastapi` 폴더로 이동해 실행합니다.
+
+```powershell
+@'
+from dotenv import load_dotenv
+load_dotenv(dotenv_path=".env")
+
+import os
+import sqlite3
+
+db_path = os.getenv("DB_FILE", "data/board.sqlite")
+db = sqlite3.connect(db_path)
+db.execute("PRAGMA foreign_keys = ON")
+
+tables = {
+    row[0]
+    for row in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    )
+}
+
+for table in ("applications", "recruitments", "posts", "users"):
+    if table in tables:
+        db.execute(f"DELETE FROM {table}")
+
+if "sqlite_sequence" in tables:
+    db.execute(
+        "DELETE FROM sqlite_sequence "
+        "WHERE name IN ('applications', 'recruitments', 'posts', 'users')"
+    )
+
+db.commit()
+db.close()
+print("테이블 구조는 유지하고 DB 데이터를 초기화했습니다.")
+'@ | .\.venv\Scripts\python.exe -
+```
 ## 주요 업무 규칙
 
 - 로그인한 사용자만 모집 중인 글에 지원할 수 있습니다.
